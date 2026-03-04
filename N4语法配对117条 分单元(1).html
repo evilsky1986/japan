@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>📘 N4文法 单元选择版</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Helvetica', 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: linear-gradient(145deg, #2b3a4a 0%, #1d2a35 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 6px;
+        }
+        .game-container {
+            max-width: 680px;
+            width: 100%;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 16px 12px;
+            box-shadow: 0 15px 25px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        h1 {
+            text-align: center;
+            color: #faeecb;
+            font-weight: 600;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 0 #1e3a4b;
+            margin-bottom: 12px;
+        }
+        .control-panel {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: #24323f;
+            border-radius: 36px;
+            padding: 10px 12px;
+            margin-bottom: 16px;
+            border: 1px solid #7088a0;
+        }
+        /* 单元选择器 */
+        .unit-selector {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            background: #1d2b34;
+            padding: 4px 10px;
+            border-radius: 36px;
+            border: 1px solid #5f7a94;
+            width: 100%;
+            margin-bottom: 4px;
+        }
+        .unit-btn {
+            background: #30485c;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 0 #15232e;
+            border: 1px solid #658098;
+            transition: 0.1s;
+            min-width: 44px;
+        }
+        .unit-btn.active {
+            background: #f3b35e;
+            color: #1f2e39;
+            box-shadow: 0 2px 0 #a06b2c;
+            border-color: #fad185;
+        }
+        .unit-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 0px 0 #15232e;
+        }
+        .pair-count-selector {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: #1d2b34;
+            padding: 4px 12px;
+            border-radius: 36px;
+            border: 1px solid #5f7a94;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .pair-count-selector span {
+            color: #e7d9b8;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .count-btn {
+            background: #30485c;
+            color: white;
+            border: none;
+            padding: 5px 14px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.1s;
+            box-shadow: 0 2px 0 #15232e;
+            border: 1px solid #658098;
+            min-width: 44px;
+        }
+        .count-btn.active {
+            background: #f3b35e;
+            color: #1f2e39;
+            box-shadow: 0 2px 0 #a06b2c;
+            border-color: #fad185;
+        }
+        .count-btn:disabled {
+            opacity: 0.4;
+            box-shadow: none;
+            transform: none;
+            pointer-events: none;
+        }
+        .count-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 0px 0 #15232e;
+        }
+        .new-game-btn {
+            background: #52b9a4;
+            border: none;
+            color: #1e2c36;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 6px 18px;
+            border-radius: 36px;
+            cursor: pointer;
+            box-shadow: 0 2px 0 #2a7265;
+            border: 1px solid #9ee0d2;
+            white-space: nowrap;
+        }
+        .new-game-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 0px 0 #2a7265;
+        }
+        .stats-area {
+            display: flex;
+            gap: 10px;
+            color: #f0e7d2;
+            font-size: 1rem;
+            font-weight: 600;
+            background: #1d2d38;
+            padding: 4px 16px;
+            border-radius: 36px;
+            border: 1px solid #809bb3;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .stats-area span {
+            color: #ffdb9d;
+        }
+        .timer-box {
+            background: #10262e;
+            padding: 3px 12px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-family: monospace;
+            letter-spacing: 1px;
+            color: #b3f7ff;
+            border: 1px solid #46a1b5;
+        }
+        .game-board {
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+            justify-content: center;
+        }
+        .column {
+            flex: 1 1 0;
+            min-width: 140px;
+            background: #23323e;
+            border-radius: 20px;
+            padding: 10px 6px;
+            box-shadow: inset 0 0 0 1px #6d8aa8, 0 5px 10px rgba(0,0,0,0.3);
+        }
+        .column h2 {
+            text-align: center;
+            color: #ffeec9;
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-bottom: 6px;
+            border-bottom: 1px dashed #6d8aa8;
+            padding-bottom: 3px;
+        }
+        .card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .card {
+            background: #f4efe3;
+            background-image: radial-gradient(circle at 4px 4px, #ffffff40 1px, transparent 1px);
+            background-size: 16px 16px;
+            border: 1.5px solid #afc9e0;
+            border-radius: 30px;
+            padding: 8px 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1d3d4f;
+            box-shadow: 0 3px 0 #6d7f8f, 0 4px 6px black;
+            cursor: pointer;
+            transition: 0.05s ease;
+            text-align: center;
+            word-break: break-word;
+            line-height: 1.2;
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card.left-card {
+            background: #dfe9f0;
+            color: #003153;
+            border-color: #d4eaff;
+        }
+        .card.right-card {
+            background: #f7f2dc;
+            color: #2b4b5c;
+            border-color: #ffe3a8;
+        }
+        .card.selected {
+            background: #ffe49e;
+            border: 2.5px solid #f08c3e;
+            transform: scale(1.01);
+            box-shadow: 0 0 0 2px #ffb974, 0 3px 0 #b1571b;
+            color: #1f3a47;
+        }
+        .card.matched {
+            opacity: 0;
+            pointer-events: none;
+            visibility: hidden;
+            transition: opacity 0.2s;
+            box-shadow: none;
+        }
+        .card:active:not(.matched) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #6d7f8f, 0 3px 5px black;
+        }
+        .feedback-message {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            min-height: 50px;
+            color: #f8d39c;
+            text-shadow: 2px 2px 0 #2d5141;
+            margin: 8px 0 2px;
+        }
+        .win-area {
+            margin-top: 16px;
+            background: #1d3a3f;
+            border-radius: 24px;
+            padding: 12px 10px;
+            border: 1px solid #6d9aa8;
+        }
+        .win-message {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: #86d46b;
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 40px;
+            margin: 0 auto 12px;
+            color: #1f422b;
+            box-shadow: 0 4px 0 #39833f;
+            border: 2px solid #c0ffae;
+        }
+        .detail-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .detail-item {
+            background: #2d4850;
+            border-radius: 40px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            border: 1px solid #7faebc;
+            color: #f2ebd0;
+        }
+        .detail-text {
+            font-size: 0.95rem;
+            font-weight: 500;
+            flex: 2 1 180px;
+        }
+        .detail-btn {
+            background: #f3c26b;
+            border: none;
+            color: #1f3a47;
+            font-weight: bold;
+            font-size: 0.9rem;
+            padding: 6px 14px;
+            border-radius: 30px;
+            box-shadow: 0 2px 0 #9e732f;
+            cursor: pointer;
+            transition: 0.1s;
+            border: 1px solid #ffe2a3;
+            white-space: nowrap;
+        }
+        .detail-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 0px 0 #9e732f;
+        }
+        @media (max-width: 420px) {
+            .unit-btn {
+                padding: 4px 8px;
+                font-size: 0.8rem;
+                min-width: 36px;
+            }
+            .card {
+                font-size: 0.85rem;
+                padding: 6px 3px;
+                min-height: 46px;
+            }
+            .column h2 {
+                font-size: 1rem;
+            }
+            .stats-area {
+                font-size: 0.85rem;
+            }
+            .timer-box {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <h1>📘 N4文法 单元选择</h1>
+    <div class="control-panel">
+        <!-- 单元选择按钮行 -->
+        <div class="unit-selector">
+            <button class="unit-btn" data-unit="0">全部</button>
+            <button class="unit-btn" data-unit="1">单元1</button>
+            <button class="unit-btn" data-unit="2">单元2</button>
+            <button class="unit-btn" data-unit="3">单元3</button>
+            <button class="unit-btn" data-unit="4">单元4</button>
+            <button class="unit-btn" data-unit="5">单元5</button>
+            <button class="unit-btn" data-unit="6">单元6</button>
+        </div>
+        <div class="pair-count-selector">
+            <span>🔢 問題数:</span>
+            <button class="count-btn" data-pairs="5">5</button>
+            <button class="count-btn active" data-pairs="8">8</button>
+            <button class="count-btn" data-pairs="10">10</button>
+        </div>
+        <button class="new-game-btn" id="newGameBtn">🔄 新しいゲーム</button>
+        <div class="stats-area">
+            <div>✅ <span id="matchedCounter">0</span> / <span id="totalPairs">8</span></div>
+            <div class="timer-box" id="timerDisplay">00.0</div>
+        </div>
+    </div>
+    <div class="game-board">
+        <div class="column">
+            <h2>🔷 文法</h2>
+            <div id="leftColumn" class="card-list"></div>
+        </div>
+        <div class="column">
+            <h2>🔶 意味</h2>
+            <div id="rightColumn" class="card-list"></div>
+        </div>
+    </div>
+    <div class="feedback-message" id="feedbackMsg"></div>
+    <div id="winBanner" style="text-align: center;"></div>
+</div>
+
+<script>
+    (function() {
+        // ---------- 完整语法数据（117条）--------
+        const FULL_DATA = [
+            { grammar: "～てある", meaning: "~着", setsuzoku: "が+他V（て）", example: "壁にポスターが貼ってあります。" },
+            { grammar: "～ている", meaning: "正在~", setsuzoku: "V（て）", example: "母への手紙を書いています。" },
+            { grammar: "～ている", meaning: "~着，~了（状态）", setsuzoku: "V（て）", example: "部屋の窓が開いています。" },
+            { grammar: "～ておく/とく", meaning: "事先~", setsuzoku: "V（て）", example: "お客さんが来る前に、部屋をきれいにしておきます。" },
+            { grammar: "～ていく", meaning: "~而去", setsuzoku: "V（て）", example: "鳥が飛んでいきます。" },
+            { grammar: "～ていく", meaning: "~下去", setsuzoku: "V（て）", example: "これからも頑張っていきたいと思います。" },
+            { grammar: "～てくる", meaning: "去去就来", setsuzoku: "V（て）", example: "飲み物を買ってきます。" },
+            { grammar: "～てくる", meaning: "朝着这里来", setsuzoku: "V（て）", example: "台風が近づいてきます。" },
+            { grammar: "～てくる", meaning: "一直~到现在", setsuzoku: "V（て）", example: "二年間日本語を勉強してきました。" },
+            { grammar: "～てしまう/ちゃう", meaning: "全部~完了", setsuzoku: "V（て）", example: "この本はもう読んでしまいました。" },
+            { grammar: "～てしまう/ちゃう", meaning: "（遗憾的心情）", setsuzoku: "V（て）", example: "傘を電車の中に忘れちゃった。" },
+            { grammar: "～てみる", meaning: "试着做~", setsuzoku: "V（て）", example: "ケーキを作ってみましたか、失敗しました。" },
+            { grammar: "地点+を+移动动词", meaning: "路径、经过、离开", setsuzoku: "", example: "鳥が空を飛んでいます。" },
+            { grammar: "～ということ", meaning: "～的事情", setsuzoku: "简体句", example: "二人が結婚したということを聞きました。" },
+            { grammar: "～のに", meaning: "明明~，却", setsuzoku: "同のです", example: "約束したのに、来ませんでした。" },
+            { grammar: "～のに", meaning: "为了~；用于~", setsuzoku: "V「る」", example: "このソースはパスタを作るのに使います。" },
+            { grammar: "～ても", meaning: "不管~都~；即使~也~", setsuzoku: "V（て）", example: "明日雨が降っても、運動会をします。" },
+            { grammar: "～てもいい/かまわない", meaning: "可以~", setsuzoku: "V（て）", example: "ここでお弁当を食べてもいいですか。" },
+            { grammar: "～てはいけない", meaning: "不可以~；不能~", setsuzoku: "V（て）", example: "ここに車を止めてはいけません。" },
+            { grammar: "～なければならない", meaning: "必须~", setsuzoku: "V（ない）", example: "約束を守らなければなりません。" },
+            { grammar: "～なくてもいい", meaning: "不~也行", setsuzoku: "V（ない）", example: "病気が治ったら、薬を飲まなくてもいいです。" },
+            { grammar: "～なくてはならない/なくてはいけない", meaning: "必须~", setsuzoku: "V（ない）", example: "食事の前に、手を洗わなくてはなりません。" },
+            { grammar: "～すぎる", meaning: "过于~", setsuzoku: "V（去ます）", example: "お酒の飲みすぎは体に良くないですよ。" },
+            { grammar: "～だす", meaning: "开始~", setsuzoku: "V（去ます）", example: "夕方から雪が降り出しました。" },
+            { grammar: "～つづける", meaning: "持续~", setsuzoku: "V（去ます）", example: "長時間歩き続けると、足が痛くなる。" },
+            { grammar: "～やすい", meaning: "容易~；易于~", setsuzoku: "V（去ます）", example: "グラスは壊れやすいです。" },
+            { grammar: "～にくい", meaning: "难以~；不容易~（客观）", setsuzoku: "V（去ます）", example: "この紙は破れにくいです。" },
+            { grammar: "～がたい", meaning: "难以~；不容易~（主观）", setsuzoku: "V（去ます）", example: "北海道の風景はいつまでも忘れ難いです。" },
+            { grammar: "～方", meaning: "～的方法", setsuzoku: "V（去ます）", example: "この機会の使い方を教えてください。" },
+            { grammar: "～たがる", meaning: "（第三人称）想要~", setsuzoku: "V（去ます）", example: "息子は冷たいものを飲みたがっている。" },
+            { grammar: "～がる", meaning: "（第三人称）感到~，觉得~", setsuzoku: "イA去い/ナA去だ", example: "妹はピーマンを嫌がっている。" },
+            { grammar: "～そうだ", meaning: "听说；据说~", setsuzoku: "简体句", example: "天気予報によると、明日雨が降るそうです。" },
+            { grammar: "～そうだ/そうに/そうな", meaning: "看起来好像~", setsuzoku: "V去ます/イA去い/ナA去だ", example: "子供たちが楽しそうに遊んでいます。" },
+            { grammar: "～ようだ", meaning: "好像~（推测）", setsuzoku: "同名词 PL（N+の/ナA+な）", example: "部屋には誰もいないようです。" },
+            { grammar: "～ようだ/ように/ような", meaning: "像~一样（比喻，举例）", setsuzoku: "同名词 PL（N+の/ナA+な）", example: "時間は川のように流れていきます。" },
+            { grammar: "～みたいだ/みたいに/みたいな", meaning: "好像~（推测）", setsuzoku: "同でしょう PL（N/ナA直接）", example: "部屋には誰もいないみたいです。" },
+            { grammar: "～みたいだ/みたいに/みたいな", meaning: "像~一样（比喻，举例）", setsuzoku: "同でしょう PL（N/ナA直接）", example: "彼女はまるで天使みたいな顔をしています。" },
+            { grammar: "～らしい", meaning: "似乎~；好像~（推测）", setsuzoku: "同でしょう PL（N/ナA直接）", example: "王さんはピアノが上手らしいです。" },
+            { grammar: "～らしい", meaning: "有~的样子；地道的~", setsuzoku: "N", example: "今日は寒くて、冬らしい天気です。" },
+            { grammar: "～あいだに", meaning: "在~期间", setsuzoku: "同名词 PL（N+の/ナA+な）", example: "日本に留学している間に、いろいろなところへ旅行に行きたい。" },
+            { grammar: "～うちに", meaning: "趁着~", setsuzoku: "同名词 PL（N+の/ナA+な）", example: "熱いうちに/冷めないうちに食べてください。" },
+            { grammar: "～てから", meaning: "～之后再~", setsuzoku: "V（て）", example: "手を洗ってから食事をします。" },
+            { grammar: "～「る」ところ", meaning: "正要~；正打算", setsuzoku: "V「る」", example: "これからお風呂に入るところです。" },
+            { grammar: "～ているところだ", meaning: "正在~", setsuzoku: "V（て）", example: "今、電話をしているところです。" },
+            { grammar: "～たところだ", meaning: "刚刚~（客观短）", setsuzoku: "Vた", example: "今、昼ごはんを食べたところです。" },
+            { grammar: "N+ばかり", meaning: "只~；光是~", setsuzoku: "N", example: "あの子は肉ばかり食べて、野菜を全然食べません。" },
+            { grammar: "～てばかり", meaning: "总是~；只~", setsuzoku: "V（て）", example: "遊んでばかりいないで、勉強しなさい。" },
+            { grammar: "～たばかり", meaning: "刚~（主观短）", setsuzoku: "V（た）", example: "日本に来たばかりなので、まだ慣れないことがたくさんある。" },
+            { grammar: "～ながら", meaning: "一边~一边~", setsuzoku: "V（去ます）", example: "音楽を聞きながら、運動します。" },
+            { grammar: "～までに", meaning: "在~之前（截止时间）", setsuzoku: "N/V「る」", example: "金曜日までにレポートを出してください。" },
+            { grammar: "N+でも", meaning: "~之类的", setsuzoku: "N", example: "コーヒーでも飲みませんか。" },
+            { grammar: "～と～と", meaning: "~或~；~和~", setsuzoku: "N", example: "バスで行くのと、電車で行くのと、どちらが早いですか。" },
+            { grammar: "～とか", meaning: "~之类的", setsuzoku: "N/V「る」", example: "時には散歩するとか運動するとかしたほうが体にいいよ。" },
+            { grammar: "～たり～たりする", meaning: "动作状态的列举，时而~时而~", setsuzoku: "过去式简体た", example: "週末はいつも家でテレビを見たり、本を読んだりします。" },
+            { grammar: "～し～し", meaning: "原因的列举，又~又~", setsuzoku: "V（た）", example: "今の仕事は給料も安いし、残業も多いし、本当に大変です。" },
+            { grammar: "～ほうがいい", meaning: "还是~比较~（建议）", setsuzoku: "Vた/Vない", example: "風を引いたときは、休んだほうがいいです。" },
+            { grammar: "N+ほど～ない", meaning: "没有N那么~", setsuzoku: "", example: "私は姉ほど歌が上手ではありません。" },
+            { grammar: "～より", meaning: "比~", setsuzoku: "N/VPL", example: "息子が思ったより立派になった。" },
+            { grammar: "～まま", meaning: "就那样~；维持~的原样", setsuzoku: "N+の/Vた/イAい/ナAな", example: "エアコンをつけたまま出かけてしまった。" },
+            { grammar: "数量词+も", meaning: "居然有~这么多", setsuzoku: "", example: "彼は同じ映画を5回も見た。" },
+            { grammar: "疑问词+も+否定句", meaning: "全面否定", setsuzoku: "", example: "教室には誰もいない。" },
+            { grammar: "疑问词+も+肯定句", meaning: "全面肯定", setsuzoku: "", example: "休日はどこも人がいっぱいだ。" },
+            { grammar: "疑问词+でも+肯定句", meaning: "全面肯定", setsuzoku: "", example: "この問題は誰でもわかる。" },
+            { grammar: "もう+数量词", meaning: "再~；还~", setsuzoku: "", example: "もう一杯飲みませんか。" },
+            { grammar: "～かもしれない", meaning: "也许~；可能~", setsuzoku: "同でしょう PL（N/ナA直接）", example: "明日、会議に出席できないかもしれない。" },
+            { grammar: "～でしょう/だろう", meaning: "~吧；~吗", setsuzoku: "PL（N/ナA直接）", example: "今日は寒いでしょう。" },
+            { grammar: "～つもりだ", meaning: "打算~", setsuzoku: "V「る」", example: "明日は東京へ行くつもりだ。" },
+            { grammar: "～はずだ", meaning: "应该~（合理推测）", setsuzoku: "同名词 PL（N+の/ナA+な）", example: "1人3000円もあれば、おいしい料理が食べられるはずだ。" },
+            { grammar: "～たら", meaning: "要是~的话（假定条件）", setsuzoku: "过去式简体た", example: "わからないところがあったら、先生に聞いてください。" },
+            { grammar: "～たら", meaning: "~之后（确定条件）", setsuzoku: "过去式简体た", example: "駅に着いたら、連絡してください。" },
+            { grammar: "～なら", meaning: "要是~的话（假定条件）", setsuzoku: "N/ナA/イAい(の)/V「る」(の)", example: "明日晴れるなら、公園へ行こう。" },
+            { grammar: "～なら", meaning: "~的话（就话题给意见）", setsuzoku: "N/V「る」(の)", example: "牛丼を食べるなら、吉野家のほうが安くておいしいよ。" },
+            { grammar: "～ば", meaning: "假如~的话（假定条件）", setsuzoku: "Vば/イAければ/ナA・Nであれば", example: "佐藤さんが行けば、私も行きます。" },
+            { grammar: "～と", meaning: "一~就~", setsuzoku: "现在时简体", example: "このボタンを押すと、桜が咲きます。" },
+            { grammar: "～と", meaning: "（指路时用）", setsuzoku: "", example: "次の角を右に曲がると、左にあります。" },
+            { grammar: "～といい", meaning: "~的话就好了", setsuzoku: "现在时简体", example: "夏休みが早く来るといいなあ。" },
+            { grammar: "～ため/ために", meaning: "由于~", setsuzoku: "同名词 PL（N+の/ナA+な）", example: "事故があったため、電車が止まっている。" },
+            { grammar: "～ため/ために", meaning: "为了~", setsuzoku: "同名词 PL（N+の/ナA+な）", example: "日本の会社に入るために、日本語を勉強している。" },
+            { grammar: "～ように", meaning: "为了~", setsuzoku: "V「る」/Vない/V-できる", example: "後ろの学生がよく聞こえるように、大きな声で話している。" },
+            { grammar: "～ように言う", meaning: "（你）转告~（间接引用）", setsuzoku: "V「る」/Vない/V-できる", example: "すぐ家に帰るように言われた。" },
+            { grammar: "～ようになる", meaning: "变得开始~（习惯变化）", setsuzoku: "V「る」/Vない", example: "野菜をたくさん食べるようになった。" },
+            { grammar: "～ようになる", meaning: "变得能~（能力状态变化）", setsuzoku: "V-できる/Vない", example: "ギターが弾けるようになった。" },
+            { grammar: "～ようにする", meaning: "设法努力做~", setsuzoku: "V「る」/Vない", example: "明日から、6時に起きるようにする。" },
+            { grammar: "～ようにしている", meaning: "注意坚持做~", setsuzoku: "V「る」/Vない", example: "毎日ジョギングするようにしている。" },
+            { grammar: "～ようにしてください", meaning: "请注意做~", setsuzoku: "V「る」/Vない", example: "週に一回部屋の掃除をするようにしてください。" },
+            { grammar: "～しか～ない", meaning: "只有~", setsuzoku: "N/V「る」", example: "あと5分しかありません。" },
+            { grammar: "～だけ", meaning: "只有~", setsuzoku: "PL（ナA+な/N）", example: "お茶だけ飲みます。" },
+            { grammar: "～だけでなく", meaning: "不仅仅是~；不但~而且~", setsuzoku: "PL（ナA+な/N）", example: "李さんだけでなく、陳さんも一年生です。" },
+            { grammar: "ちっとも～ない/ぜんぜん～ない", meaning: "一点也不~", setsuzoku: "", example: "彼が作った料理はちっとも美味しくない。" },
+            { grammar: "N+にする", meaning: "要~；选~（选择）", setsuzoku: "N", example: "プレゼントは人形にしました。" },
+            { grammar: "～ことにする", meaning: "我决定~（个人决定）", setsuzoku: "V「る」", example: "今度の休みに、温泉旅行に行くことにしました。" },
+            { grammar: "～ことになる", meaning: "~这么定了（团体组织决定）", setsuzoku: "V「る」", example: "会社旅行は、大阪へ行くことになりました。" },
+            { grammar: "～ないで/ずに", meaning: "没~就~", setsuzoku: "V（ない）", example: "彼は傘を持たないで（/持たずに）出て行った。" },
+            { grammar: "～なくて", meaning: "不~；没~", setsuzoku: "V（ない）", example: "子供が勉強しなくて、親が心配している。" },
+            { grammar: "N+によると", meaning: "根据~", setsuzoku: "N", example: "新聞によると、あのアイドルが引退するかもしれない。" },
+            { grammar: "N+がする", meaning: "感觉到~", setsuzoku: "N", example: "庭からバラの香りがします。" },
+            { grammar: "～か～ないか", meaning: "是~还是不~", setsuzoku: "V「る」/V（ない）", example: "留学に行くか行かないかを迷っています。" },
+            { grammar: "～かどうか", meaning: "是否~", setsuzoku: "N/イAい/ナA/VPL", example: "留学に行くかどうか迷っています。" },
+            { grammar: "～「る」ことがある", meaning: "有时", setsuzoku: "V「る」/ない", example: "たまに朝ごはんを食べないことがあります。" },
+            { grammar: "～たことがある", meaning: "有过~", setsuzoku: "Vた", example: "一度日本へ行ったことがあります。" },
+            { grammar: "～ことができる", meaning: "可以~；能~；会~", setsuzoku: "V「る」", example: "日本料理を作ることができます。" },
+            { grammar: "NというN", meaning: "叫作~", setsuzoku: "N", example: "駅の近くに「空の花」という花屋があります。" },
+            { grammar: "～という", meaning: "说~（引用）", setsuzoku: "简体句", example: "王さんは夏休みに国は帰ると言っていました。" },
+            { grammar: "～と思う", meaning: "觉得~；认为~", setsuzoku: "简体句", example: "京都の紅葉はとてもきれいだと思います。" },
+            { grammar: "～（よ）うと思う", meaning: "我想~；我打算~", setsuzoku: "V意志形", example: "今日の夕飯はお握りを作ろうと思います。" },
+            { grammar: "～をあげる/さしあげる/やる", meaning: "我给别人", setsuzoku: "N", example: "私は母に洋服をあげました。" },
+            { grammar: "～てあげる/さしあげる/やる", meaning: "我为别人做~", setsuzoku: "V（て）", example: "私は妹に宿題を教えてあげました。" },
+            { grammar: "～をもらう/いただく", meaning: "我从别人那里收到", setsuzoku: "N", example: "私は母に着物をもらいました。" },
+            { grammar: "～てもらう/いただく", meaning: "(我请)别人为我做~", setsuzoku: "V（て）", example: "私は友達にノートを貸してもらいました。" },
+            { grammar: "～をくれる/くださる", meaning: "别人给我", setsuzoku: "N", example: "父は私にカメラをくれました。" },
+            { grammar: "～てくれる/くださる", meaning: "别人为我做~", setsuzoku: "V（て）", example: "友達が（私を）空港まで車で送ってくれました。" },
+            { grammar: "～てちょうだい", meaning: "请你~", setsuzoku: "V（て）", example: "お菓子を買ってちょうだい。" },
+            { grammar: "～させてください", meaning: "请让我~", setsuzoku: "Vさせる", example: "その仕事はぜひ私に担当させてください。" },
+            { grammar: "お/ご～になる", meaning: "尊他", setsuzoku: "V（去ます）/サV词干", example: "社長は会社にお戻りになりました。" },
+            { grammar: "お/ご～ください", meaning: "请~（尊他）", setsuzoku: "V（去ます）/サV词干", example: "こちらで少々お待ちください。" },
+            { grammar: "お/ご～する", meaning: "自谦", setsuzoku: "V（去ます）/サV词干", example: "部長、ご相談したいことがあるんですが。" },
+            { grammar: "お/ご～いたす", meaning: "自谦", setsuzoku: "V（去ます）/サV词干", example: "その件については、私からご説明いたします。" }
+        ];
+
+        // 定义单元边界 (每20条，最后一个单元到117)
+        const UNIT_RANGES = [
+            { start: 0, end: 19 },    // 单元1 (索引1)
+            { start: 20, end: 39 },    // 单元2
+            { start: 40, end: 59 },    // 单元3
+            { start: 60, end: 79 },    // 单元4
+            { start: 80, end: 99 },    // 单元5
+            { start: 100, end: 116 }   // 单元6
+        ];
+
+        // 获取指定单元的数据 (unit: 0表示全部, 1-6对应单元)
+        function getDataByUnit(unit) {
+            if (unit === 0) return FULL_DATA;
+            const range = UNIT_RANGES[unit-1];
+            return FULL_DATA.slice(range.start, range.end + 1);
+        }
+
+        // 获取单元长度
+        function getUnitLength(unit) {
+            if (unit === 0) return FULL_DATA.length;
+            const range = UNIT_RANGES[unit-1];
+            return range.end - range.start + 1;
+        }
+
+        // ---------- 游戏变量 ----------
+        let currentPairsCount = 8;          // 默认8
+        let currentUnit = 0;                 // 0=全部
+        let currentGamePairs = [];
+        let leftItems = [];
+        let rightItems = [];
+        let selectedSide = null;
+        let selectedId = null;
+        let matchedPairs = new Set();
+        let timerInterval = null;
+        let startTime = null;
+        let timerRunning = false;
+        let currentTime = 0.0;
+        let gameFinished = false;
+
+        // DOM 元素
+        const leftCol = document.getElementById('leftColumn');
+        const rightCol = document.getElementById('rightColumn');
+        const matchedSpan = document.getElementById('matchedCounter');
+        const totalSpan = document.getElementById('totalPairs');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const feedbackDiv = document.getElementById('feedbackMsg');
+        const winBanner = document.getElementById('winBanner');
+        const newGameBtn = document.getElementById('newGameBtn');
+        const countBtns = document.querySelectorAll('.count-btn');
+        const unitBtns = document.querySelectorAll('.unit-btn');
+
+        // 辅助函数
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // 根据当前单元和数量抽取随机配对
+        function selectRandomPairs() {
+            const data = getDataByUnit(currentUnit);
+            const maxLen = data.length;
+            // 如果当前数量大于单元内条目数，则自动取最大可用数量（但理论上按钮已禁用，这里做保护）
+            let count = currentPairsCount;
+            if (count > maxLen) count = maxLen;
+            const shuffled = shuffleArray([...data]);
+            return shuffled.slice(0, count).map((item, index) => ({
+                pairId: index,
+                grammar: item.grammar,
+                meaning: item.meaning,
+                setsuzoku: item.setsuzoku || '',
+                example: item.example || ''
+            }));
+        }
+
+        function buildColumnsFromPairs(pairs) {
+            const left = pairs.map(p => ({ pairId: p.pairId, text: p.grammar }));
+            const right = pairs.map(p => ({ pairId: p.pairId, text: p.meaning }));
+            return {
+                left: shuffleArray(left),
+                right: shuffleArray(right)
+            };
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                timerRunning = false;
+            }
+        }
+
+        function resetAndStartTimer() {
+            stopTimer();
+            currentTime = 0.0;
+            timerDisplay.textContent = '00.0';
+            startTime = performance.now();
+            timerRunning = true;
+            timerInterval = setInterval(() => {
+                if (!timerRunning || gameFinished) return;
+                const now = performance.now();
+                const elapsed = (now - startTime) / 1000;
+                currentTime = elapsed;
+                timerDisplay.textContent = currentTime.toFixed(1);
+            }, 100);
+        }
+
+        function renderBoard() {
+            totalSpan.textContent = currentGamePairs.length; // 实际抽取的对数
+            matchedSpan.textContent = matchedPairs.size;
+
+            leftCol.innerHTML = '';
+            rightCol.innerHTML = '';
+
+            leftItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = `card left-card ${matchedPairs.has(item.pairId) ? 'matched' : ''}`;
+                card.textContent = item.text;
+                card.dataset.pairId = item.pairId;
+                card.dataset.side = 'left';
+                leftCol.appendChild(card);
+            });
+
+            rightItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = `card right-card ${matchedPairs.has(item.pairId) ? 'matched' : ''}`;
+                card.textContent = item.text;
+                card.dataset.pairId = item.pairId;
+                card.dataset.side = 'right';
+                rightCol.appendChild(card);
+            });
+
+            document.querySelectorAll('.card.selected').forEach(c => c.classList.remove('selected'));
+            selectedSide = null;
+            selectedId = null;
+        }
+
+        function showWinDetails() {
+            const finalTime = currentTime.toFixed(1);
+            const winDiv = document.createElement('div');
+            winDiv.className = 'win-area';
+
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'win-message';
+            msgDiv.textContent = `🎉 恭喜！全部正确  🕒 用时 ${finalTime} 秒`;
+            winDiv.appendChild(msgDiv);
+
+            const listDiv = document.createElement('div');
+            listDiv.className = 'detail-list';
+
+            currentGamePairs.forEach(pair => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'detail-item';
+
+                const textSpan = document.createElement('span');
+                textSpan.className = 'detail-text';
+                textSpan.textContent = `${pair.grammar}  ⇨  ${pair.meaning}`;
+                itemDiv.appendChild(textSpan);
+
+                const btn = document.createElement('button');
+                btn.className = 'detail-btn';
+                btn.textContent = '📘 详细';
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    alert(`【接续】 ${pair.setsuzoku || '无'}\n【例句】 ${pair.example || '无'}`);
+                });
+                itemDiv.appendChild(btn);
+
+                listDiv.appendChild(itemDiv);
+            });
+
+            winDiv.appendChild(listDiv);
+            winBanner.innerHTML = '';
+            winBanner.appendChild(winDiv);
+        }
+
+        function checkWin() {
+            if (matchedPairs.size === currentGamePairs.length && !gameFinished) {
+                gameFinished = true;
+                timerRunning = false;
+                feedbackDiv.innerHTML = '';
+                showWinDetails();
+            } else {
+                if (!gameFinished) winBanner.innerHTML = '';
+            }
+        }
+
+        function clearFeedback() {
+            feedbackDiv.innerHTML = '';
+            winBanner.innerHTML = '';
+        }
+
+        function handleCardClick(e) {
+            const card = e.target.closest('.card');
+            if (!card) return;
+            if (gameFinished) return;
+            if (card.classList.contains('matched')) return;
+
+            const side = card.dataset.side;
+            const pairId = parseInt(card.dataset.pairId);
+
+            feedbackDiv.innerHTML = '';
+
+            if (selectedSide === null) {
+                card.classList.add('selected');
+                selectedSide = side;
+                selectedId = pairId;
+                return;
+            }
+
+            const firstSide = selectedSide;
+            const firstId = selectedId;
+
+            if (firstSide === side && firstId === pairId) {
+                card.classList.remove('selected');
+                selectedSide = null;
+                selectedId = null;
+                return;
+            }
+
+            if (firstSide === side) {
+                document.querySelectorAll('.card.selected').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                selectedSide = side;
+                selectedId = pairId;
+                return;
+            }
+
+            const leftPairId = firstSide === 'left' ? firstId : pairId;
+            const rightPairId = firstSide === 'right' ? firstId : pairId;
+
+            if (leftPairId === rightPairId) {
+                matchedPairs.add(leftPairId);
+                document.querySelectorAll('.card.selected').forEach(c => c.classList.remove('selected'));
+                selectedSide = null;
+                selectedId = null;
+                renderBoard();
+                checkWin();
+            } else {
+                feedbackDiv.innerHTML = '❌ 不正确';
+                document.querySelectorAll('.card.selected').forEach(c => c.classList.remove('selected'));
+                selectedSide = null;
+                selectedId = null;
+            }
+        }
+
+        // 新游戏：基于当前单元和数量
+        function newGame() {
+            clearFeedback();
+            gameFinished = false;
+            currentGamePairs = selectRandomPairs(); // 自动根据currentUnit和currentPairsCount抽取
+            // 确保实际抽取数量可能小于currentPairsCount（若单元不足），更新total显示
+            totalSpan.textContent = currentGamePairs.length;
+            const columns = buildColumnsFromPairs(currentGamePairs);
+            leftItems = columns.left;
+            rightItems = columns.right;
+            matchedPairs.clear();
+            resetAndStartTimer();
+            renderBoard();
+        }
+
+        // 更新count按钮的禁用状态
+        function updateCountButtonsState() {
+            const maxLen = getUnitLength(currentUnit);
+            countBtns.forEach(btn => {
+                const val = parseInt(btn.dataset.pairs);
+                btn.disabled = val > maxLen;
+            });
+        }
+
+        // 设置配对数量，如果数量可用则更新，否则忽略（按钮禁用时不会调用）
+        function setPairsCount(count) {
+            currentPairsCount = count;
+            countBtns.forEach(btn => {
+                const val = parseInt(btn.dataset.pairs);
+                if (val === count) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+            newGame();
+        }
+
+        // 设置单元
+        function setUnit(unit) {
+            currentUnit = unit;
+            // 更新单元按钮active
+            unitBtns.forEach(btn => {
+                const btnUnit = parseInt(btn.dataset.unit);
+                if (btnUnit === unit) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+            // 更新count按钮的禁用状态
+            updateCountButtonsState();
+            // 如果当前选中的count被禁用，则自动切换到第一个可用的count（5,8,10中最小可用）
+            const maxLen = getUnitLength(unit);
+            if (currentPairsCount > maxLen) {
+                // 找到第一个可用的count（最小的可用）
+                let newCount = 5;
+                if (5 <= maxLen) newCount = 5;
+                else if (8 <= maxLen) newCount = 8;
+                else if (10 <= maxLen) newCount = 10;
+                else newCount = maxLen; // 极少数情况，但maxLen至少1
+                setPairsCount(newCount);
+            } else {
+                newGame(); // 直接开始新游戏
+            }
+        }
+
+        // 初始化事件
+        leftCol.addEventListener('click', handleCardClick);
+        rightCol.addEventListener('click', handleCardClick);
+
+        newGameBtn.addEventListener('click', () => {
+            newGame();
+        });
+
+        countBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                if (btn.disabled) return;
+                const count = parseInt(e.target.dataset.pairs);
+                setPairsCount(count);
+            });
+        });
+
+        unitBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const unit = parseInt(e.target.dataset.unit);
+                setUnit(unit);
+            });
+        });
+
+        // 初始：单元全部，数量8
+        setUnit(0);  // 会调用update和newGame
+    })();
+</script>
+</body>
+</html>
